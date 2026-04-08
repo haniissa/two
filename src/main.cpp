@@ -61,9 +61,9 @@ class Food{
         }
 
         static Vector2 GenerateRandomPos(){
-            float x = GetRandomValue(0, cellCount - 1);
-            float y = GetRandomValue(0, cellCount - 1);
-            return Vector2{x, y};
+            float x_pos = GetRandomValue(0, cellCount - 1);
+            float y_pos = GetRandomValue(0, cellCount - 1);
+            return Vector2{x_pos, y_pos};
         }
 };
 
