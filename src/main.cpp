@@ -11,6 +11,13 @@ int cellSize{30};
 int cellCount{25};
 
 double lastUpdateTime{};
+bool ElementInDeque(Vector2 element, std::deque<Vector2> deque){
+    for(unsigned int i{}; i < deque.size(); ++i){
+        if(Vector2Equals(deque[i], element))
+            return true;
+    }
+    return false;
+}
 
 bool eventTriggered(double interval){
     double currentTime = GetTime();
@@ -46,10 +53,11 @@ class Food{
     public:
         Vector2 position{0,0};
         Texture2D texture;
-        Food(){
+        Food(std::deque<Vector2> snakeBody){
             Image image = LoadImage("Graphics/food.png");
             texture = LoadTextureFromImage(image);
             UnloadImage(image);
+            position = GenerateRandomPos(snakeBody);
         }
 
         ~Food(){
@@ -60,17 +68,25 @@ class Food{
             DrawTexture(texture, position.x * cellSize , position.y * cellSize,  WHITE);
         }
 
-        static Vector2 GenerateRandomPos(){
+        static Vector2 GeneraterandomCell(){
             float x_pos = GetRandomValue(0, cellCount - 1);
             float y_pos = GetRandomValue(0, cellCount - 1);
             return Vector2{x_pos, y_pos};
+        }
+
+        static Vector2 GenerateRandomPos(std::deque<Vector2> snakeBody){
+            Vector2 position = GeneraterandomCell();
+            while(ElementInDeque(position, snakeBody)){
+                position = GeneraterandomCell();
+            }
+            return position;
         }
 };
 
 class Game{
     public:
         Snake snake = Snake();
-        Food food = Food();
+        Food food = Food(snake.body);
 
         void Draw(){
             food.Draw();
@@ -79,6 +95,12 @@ class Game{
 
         void Update(){
             snake.Update();
+            CheckCollisionWithFood();
+        }
+        void CheckCollisionWithFood(){
+            if(Vector2Equals(snake.body[0], food.position) != 0){
+                food.position = Food::GenerateRandomPos(snake.body);
+            }
         }
 };
 
